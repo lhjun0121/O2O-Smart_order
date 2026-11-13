@@ -4,16 +4,22 @@
 
 # F902
 - 회원 정보 추가(회원 가입)
+![alt text](screenshot/F902.png)
 
 # F903
 - 회원 아이디 중복 확인
 - 오른쪽 체크박스를 선택하면 아이디 중복 체크
+![alt text](screenshot/F903-1.png)
 - 아이디 중복 체크 없이 JOIN 클릭 시
+![alt text](screenshot/F903-3.png)
+
 # F904
 - 회원 로그인
+![alt text](screenshot/F904.png)
 
 # F905
 - 회원 로그아웃
+![alt text](screenshot/F905.png)
 
 # F906
 - 상품 주문
@@ -24,6 +30,7 @@
 
 # F907
 - 회원 정보 조회
+![alt text](screenshot/F917.png)
 
 # F908
 - 주문 상세 조회
@@ -41,4 +48,6 @@
 # F917
 - 정보 알림
 - Firebase에서 정보 전달 시 Notification
+![alt text](screenshot/F917-1.png)
 - Home 화면에서 알림이 오면 알림 목록에 자동 갱신
+![alt text](screenshot/F917.png)
