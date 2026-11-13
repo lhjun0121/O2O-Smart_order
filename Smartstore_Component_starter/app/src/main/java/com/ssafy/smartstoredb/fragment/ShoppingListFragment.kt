@@ -1,5 +1,7 @@
 package com.ssafy.smartstoredb.fragment
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
@@ -14,6 +16,8 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.ssafy.smartstoredb.ApplicationClass
 import com.ssafy.smartstoredb.R
 import com.ssafy.smartstoredb.activity.MainActivity
@@ -22,6 +26,10 @@ import com.ssafy.smartstoredb.databinding.FragmentShoppingListBinding
 import com.ssafy.smartstoredb.dto.Order
 import com.ssafy.smartstoredb.dao.OrderDao
 import com.ssafy.smartstoredb.dto.OrderDetail
+import com.ssafy.smartstoredb.util.PermissionChecker
+import com.ssafy.smartstoredb.util.StoreLocation
+
+private const val TAKEOUT_LIMIT_METER = 200f
 
 // 장바구니.
 class ShoppingListFragment : Fragment(){
@@ -35,6 +43,13 @@ class ShoppingListFragment : Fragment(){
 
     private var productSum = 0
     private var productCnt = 0
+
+    // F906: Take-out 주문 시 매장과의 거리 확인용 위치 권한
+    private val permissionChecker = PermissionChecker(this)
+    private val permissions = arrayOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    )
 
 
     override fun onAttach(context: Context) {
@@ -98,12 +113,47 @@ class ShoppingListFragment : Fragment(){
             isInShop = false
         }
         binding.btnOrder.setOnClickListener {
-            if(isInShop) showDialogForOrderInShop()
-            else {
-                //거리가 200이상이라면
-                if(true) showDialogForOrderTakeoutOver200m()
+            if (mainActivity.shoppingList.isEmpty()) {
+                Toast.makeText(mainActivity, "장바구니가 비어 있습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            if(isInShop) showDialogForOrderInShop()
+            else checkLocationPermission()
         }
+    }
+
+    // Take-out: 위치 권한 확인 후 매장과의 거리 판정
+    private fun checkLocationPermission() {
+        if (permissionChecker.checkPermission(requireContext(), permissions)) {
+            orderTakeout()
+        } else {
+            permissionChecker.setOnGrantedListener { orderTakeout() }
+            permissionChecker.requestPermissionLauncher.launch(permissions)
+        }
+    }
+
+    // 매장과 200m 이상이면 확인 dialog, 200m 미만이면 바로 주문
+    @SuppressLint("MissingPermission")
+    private fun orderTakeout() {
+        LocationServices.getFusedLocationProviderClient(requireContext())
+            .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnSuccessListener { location ->
+                if (_binding == null) return@addOnSuccessListener
+
+                // 위치를 받지 못하면 거리를 알 수 없으므로 확인 dialog로 처리
+                if (location == null) {
+                    showDialogForOrderTakeoutOver200m()
+                    return@addOnSuccessListener
+                }
+
+                val distance = StoreLocation.distanceFrom(location.latitude, location.longitude)
+                if (distance >= TAKEOUT_LIMIT_METER) showDialogForOrderTakeoutOver200m()
+                else completedOrder()
+            }
+            .addOnFailureListener {
+                if (_binding != null) showDialogForOrderTakeoutOver200m()
+            }
     }
 
     private fun initRecyclerView() {
