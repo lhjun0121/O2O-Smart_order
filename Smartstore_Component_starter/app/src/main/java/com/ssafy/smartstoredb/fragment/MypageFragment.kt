@@ -84,9 +84,32 @@ class MypageFragment : Fragment(){
     }
 
 
-
+    //추가
     private fun getUserData():String{
-        val user = ApplicationClass.sharedPreferencesUtil.getUser()
+        val user = UserDao(mainActivity).getUser(ApplicationClass.sharedPreferencesUtil.getUser().id)
+        binding.textUserId.text = user.id
+        val stamps = user.stamps.coerceAtLeast(0)
+        val (start, step, grade) = when {
+            stamps < 50 -> Triple(0, 10, "씨앗")
+            stamps < 125 -> Triple(50, 15, "꽃")
+            stamps < 225 -> Triple(125, 20, "열매")
+            stamps < 350 -> Triple(225, 25, "커피콩")
+            else -> Triple(350, 1, "나무")
+        }
+        val icon = when (start) {
+            0 -> com.ssafy.smartstoredb.R.drawable.seeds
+            50 -> com.ssafy.smartstoredb.R.drawable.flower
+            125 -> com.ssafy.smartstoredb.R.drawable.coffee_fruit
+            225 -> com.ssafy.smartstoredb.R.drawable.coffee_beans
+            else -> com.ssafy.smartstoredb.R.drawable.coffee_tree
+        }
+        binding.imageLevel.setImageResource(icon)
+        val progress = (stamps - start) % step
+        binding.textUserLevel.text = if (start == 350) grade else "$grade ${(stamps - start) / step + 1}단계"
+        binding.proBarUserLevel.max = step
+        binding.proBarUserLevel.progress = if (start == 350) step else progress
+        binding.textUserNextLevel.text = if (start == 350) "최고 등급" else "$progress/$step"
+        binding.textLevelRest.text = "보유 스탬프 ${stamps}개"
         binding.textUserName.text = user.name
 
         return user.id

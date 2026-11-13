@@ -42,7 +42,7 @@ class LoginFragment : Fragment(){
         binding.btnLogin.setOnClickListener {
             val user = UserDao(loginActivity).login(
                 binding.editTextLoginID.text.toString().trim(),
-                binding.editTextLoginPW.text.toString().trim()
+                binding.editTextLoginPW.text.toString()
             )
 
             if(user.id != ""){
@@ -62,7 +62,7 @@ class LoginFragment : Fragment(){
 
 
 
-        // 회원가입.
+        binding.btnJoin.setOnClickListener { loginActivity.openFragment(2) }
 
 
 

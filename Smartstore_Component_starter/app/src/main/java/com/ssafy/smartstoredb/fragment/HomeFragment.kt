@@ -70,6 +70,21 @@ class HomeFragment : Fragment(){
         binding.textUserName.text = user.name
     }
 
+    private val noticeListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "notice") noticeAdapter.refresh()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ApplicationClass.sharedPreferencesUtil.preferences.registerOnSharedPreferenceChangeListener(noticeListener)
+        noticeAdapter.refresh()
+    }
+
+    override fun onStop() {
+        ApplicationClass.sharedPreferencesUtil.preferences.unregisterOnSharedPreferenceChangeListener(noticeListener)
+        super.onStop()
+    }
+
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
