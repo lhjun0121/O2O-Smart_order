@@ -14,11 +14,12 @@
         android:paddingTop="5dp"
         android:layout_marginBottom="20dp">
         <TextView
+            android:id="@+id/textDistance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Text.Title"
             android:textSize="20dp"
-            android:text="매장과의 거리가 350m 입니다. "
+            android:text="매장과의 거리 계산중... 입니다"
             android:layout_marginRight="20dp"/>
         <ImageView
             android:id="@+id/btnMap"
