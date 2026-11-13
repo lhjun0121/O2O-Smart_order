@@ -1,6 +1,8 @@
 package com.ssafy.smartstoredb.fragment
 
 import android.os.Bundle
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.View
 import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
@@ -14,8 +16,13 @@ class JoinFragment : Fragment(R.layout.fragment_join) {
         val binding = FragmentJoinBinding.bind(view)
         val dao = UserDao(requireContext())
         var checkedId: String? = null
-        binding.editTextJoinID.doAfterTextChanged { checkedId = null }
+        val normalTint = binding.btnConfirm.backgroundTintList
+        binding.editTextJoinID.doAfterTextChanged {
+            checkedId = null
+            binding.btnConfirm.backgroundTintList = normalTint
+        }
         binding.btnConfirm.setOnClickListener {
+            binding.btnConfirm.backgroundTintList = normalTint
             val id = binding.editTextJoinID.text.toString().trim()
             checkedId = null
             when {
@@ -33,7 +40,10 @@ class JoinFragment : Fragment(R.layout.fragment_join) {
             val password = binding.editTextJoinPW.text.toString()
             when {
                 id.isEmpty() -> binding.editTextJoinID.error = "아이디를 입력하세요."
-                id != checkedId -> binding.editTextJoinID.error = "아이디 중복 확인을 해주세요."
+                id != checkedId -> {
+                    binding.btnConfirm.backgroundTintList = ColorStateList.valueOf(Color.RED)
+                    Toast.makeText(requireContext(), "ID를 체크해 주세요.", Toast.LENGTH_SHORT).show()
+                }
                 name.isEmpty() -> binding.editTextJoinName.error = "이름을 입력하세요."
                 password.isBlank() -> binding.editTextJoinPW.error = "비밀번호를 입력하세요."
                 dao.join(id, name, password) == -1L -> {
