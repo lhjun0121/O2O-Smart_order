@@ -33,12 +33,19 @@ class SharedPreferencesUtil (context: Context) {
     }
 
     fun deleteUser(){
-        //preference 지우기
+        //preference 지우기 (수정)
         val editor = preferences.edit()
-        editor.clear()
+        editor.remove("id").remove("name")
         editor.apply()
     }
 
+    @Synchronized
+    fun removeNotice(content: String) {
+        val notices = getNotice()
+        if (notices.remove(content)) setNotice(notices)
+    }
+
+    @Synchronized
     fun addNotice(info: String) {
         val list = getNotice()
 

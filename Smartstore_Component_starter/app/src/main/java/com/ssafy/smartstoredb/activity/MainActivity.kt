@@ -31,6 +31,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        if (android.os.Build.VERSION.SDK_INT >= 33 && savedInstanceState == null &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 917)
+        }
+
         // 가장 첫 화면은 홈 화면의 Fragment로 지정
         supportFragmentManager.beginTransaction()
             .replace(R.id.frame_layout_main, HomeFragment())

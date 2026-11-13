@@ -14,6 +14,7 @@ class ApplicationClass : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        StoreMessagingService.createChannel(this)
         db = DBHelper(this).readableDatabase
 
         Log.d(TAG, "onCreate: DB Initialization : ${db.isOpen}")

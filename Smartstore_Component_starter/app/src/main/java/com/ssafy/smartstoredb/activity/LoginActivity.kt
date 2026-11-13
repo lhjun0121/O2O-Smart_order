@@ -24,13 +24,20 @@ class LoginActivity : AppCompatActivity() {
             insets
         }
 
+        // FCM delivers custom data through the launcher intent on a background notification tap.
+        if (savedInstanceState == null && intent.hasExtra("google.message_id")) {
+            val content = listOfNotNull(intent.getStringExtra("title"), intent.getStringExtra("body"))
+                .filter { it.isNotBlank() }.joinToString("\n")
+            if (content.isNotEmpty()) sharedPreferencesUtil.addNotice(content)
+        }
+
         //로그인 된 상태인지 확인
         val user = sharedPreferencesUtil.getUser()
 
         //로그인 상태 확인. id가 있다면 로그인 된 상태
         if (user.id != ""){
             openFragment(1)
-        } else {
+        } else if (savedInstanceState == null) {
             // 가장 첫 화면은 Login 화면 Fragment로 지정
             supportFragmentManager.beginTransaction()
                 .replace(R.id.frame_layout_login, LoginFragment())

@@ -1,32 +1,30 @@
 package com.ssafy.smartstoredb.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.ssafy.smartstoredb.R
+import com.ssafy.smartstoredb.ApplicationClass
+import com.ssafy.smartstoredb.databinding.ListItemNoticeBinding
 
+class NoticeAdapter : RecyclerView.Adapter<NoticeAdapter.NoticeHolder>() {
+    private val store get() = ApplicationClass.sharedPreferencesUtil
+    private var notices = store.getNotice()
 
-class NoticeAdapter :RecyclerView.Adapter<NoticeAdapter.NoticeHolder>(){
+    class NoticeHolder(val binding: ListItemNoticeBinding) : RecyclerView.ViewHolder(binding.root)
 
-    inner class NoticeHolder(itemView: View) : RecyclerView.ViewHolder(itemView){
-
-        fun bindInfo(){
-
-        }
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoticeHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.list_item_notice, parent, false)
-        return NoticeHolder(view)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = NoticeHolder(
+        ListItemNoticeBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: NoticeHolder, position: Int) {
-        holder.bindInfo()
+        val content = notices[position]
+        holder.binding.textNoticeContent.text = content
+        holder.binding.deleteNotice.setOnClickListener { store.removeNotice(content) }
     }
 
-    override fun getItemCount(): Int {
-        return 10
+    override fun getItemCount() = notices.size
+
+    fun refresh() {
+        notices = store.getNotice()
+        notifyDataSetChanged()
     }
 }
-

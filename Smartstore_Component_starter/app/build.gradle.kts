@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
 
-//    id ("com.google.gms.google-services") // google-services.json 파일 입력 후 주석 해제.
+    id("com.google.gms.google-services")
 }
 
 android {
